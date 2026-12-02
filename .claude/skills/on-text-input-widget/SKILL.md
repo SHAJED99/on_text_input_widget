@@ -177,6 +177,6 @@ validation no longer clears the input, and `errorBuilder` renders without
 
 ## Reference
 
-- `doc/using-on-text-input-widget.md` — the same material in prose.
+- `README.md` — the same material in prose.
 - `doc/audit-2026-09-16.md` — remaining known gaps.
 - `example/lib/main.dart` — runnable demo of each mode.
