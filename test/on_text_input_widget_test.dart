@@ -343,6 +343,48 @@ void main() {
 
       expect(completedValue, 'done');
     });
+    testWidgets('one tap outside unfocuses even after the field moves', (
+      WidgetTester tester,
+    ) async {
+      final ValueNotifier<double> top = ValueNotifier<double>(0);
+      addTearDown(top.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<double>(
+              valueListenable: top,
+              builder: (BuildContext context, double value, Widget? child) {
+                return Padding(
+                  padding: EdgeInsets.only(top: value),
+                  child: child,
+                );
+              },
+              child: const OnTextInputWidget(hintText: 'Input'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(TextFormField));
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).focusNode
+            .hasFocus,
+        isTrue,
+      );
+
+      //* Simulates the keyboard pushing the field up after it gains focus.
+      top.value = 100;
+      await tester.pump();
+
+      await tester.tapAt(const Offset(5, 590));
+      await tester.pump();
+
+      final EditableText editable =
+          tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable.focusNode.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
   });
 
   group('OnTextInputWidgetUserField', () {

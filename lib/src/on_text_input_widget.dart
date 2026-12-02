@@ -352,7 +352,6 @@ class OnTextInputWidget extends StatefulWidget {
 class _OnTextInputWidgetState extends State<OnTextInputWidget> {
   bool isFocused = false;
   late BorderRadius borderRadius;
-  Offset? focusOffset;
   bool firstTimeTap = false;
   Timer? debounce;
   List<String> searchProductList = <String>[];
@@ -504,18 +503,10 @@ class _OnTextInputWidgetState extends State<OnTextInputWidget> {
     }
   }
 
-  void unfocusKeyboard() {
-    try {
-      if (focusOffset == FocusManager.instance.primaryFocus?.offset) {
-        FocusManager.instance.primaryFocus?.unfocus();
-        FocusManager.instance.rootScope.unfocus();
-        FocusScope.of(context).unfocus();
-        focusOffset = null;
-      } else {
-        focusOffset = FocusManager.instance.primaryFocus?.offset;
-      }
-    } catch (_) {}
-  }
+  //* Only the focused field receives onTapOutside / onEditingComplete, so
+  //* the primary focus is this field. No position check: the field moves
+  //* when the keyboard opens, which used to swallow the first tap.
+  void unfocusKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   @override
   Widget build(BuildContext context) {
@@ -531,12 +522,7 @@ class _OnTextInputWidgetState extends State<OnTextInputWidget> {
       children: <Widget>[
         Focus(
           onFocusChange: (bool value) {
-            if (value) focusOffset = FocusManager.instance.primaryFocus?.offset;
             firstTimeTap = false;
-            if (!value) {
-              unfocusKeyboard();
-            }
-
             if (mounted) setState(() => isFocused = value);
             if (widget.onFocusChange != null) widget.onFocusChange!(value);
           },

@@ -1,3 +1,9 @@
+## Unreleased
+
+- Fixed: tapping outside a focused field needed two taps to unfocus when
+  the field had moved since gaining focus (e.g. the keyboard opening and
+  scrolling it into view). One tap now unfocuses.
+
 ## 0.2.1
 
 - Added `maxLength` to `OnTextInputWidgetUserField`, forwarded to the
