@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.2
 
 - Fixed: tapping outside a focused field needed two taps to unfocus when
   the field had moved since gaining focus (e.g. the keyboard opening and
