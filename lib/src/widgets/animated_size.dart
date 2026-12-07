@@ -31,8 +31,8 @@ class _CustomAnimatedSize extends StatelessWidget {
   }
 }
 
-// Flutter's `AnimatedSize`, but its intrinsic size is never smaller than the
-// size it draws. While shrinking (e.g. an error line going away),
+// Flutter's `AnimatedSize`, but its intrinsic height is never smaller than
+// the height it draws. While shrinking (e.g. an error line going away),
 // `AnimatedSize` reports the child's final, smaller size, so an
 // `IntrinsicHeight` above it gives too little room and a `Column` overflows
 // until the animation ends.
@@ -123,32 +123,34 @@ class _RenderAnimatedSize extends RenderAnimatedSize {
     super.clipBehavior,
   });
 
-  // Growing: the child's size is the larger one. Shrinking: the size still
-  // on screen is. Each animation tick lays out again, which clears the
-  // cached intrinsics, so the answer follows the animation.
-  // Saved after each layout: reading `size` in an intrinsic call would trip
-  // a debug assert.
-  Size _drawn = Size.zero;
+  // Height drawn and width laid out at the last layout. Saved there:
+  // reading `size` in an intrinsic call would trip a debug assert.
+  double _drawnHeight = 0;
+  double? _layoutWidth;
 
   @override
   void performLayout() {
     super.performLayout();
-    _drawn = size;
+    _drawnHeight = size.height;
+    _layoutWidth = constraints.maxWidth;
   }
 
   @override
   double computeMinIntrinsicHeight(double width) =>
-      math.max(super.computeMinIntrinsicHeight(width), _drawn.height);
+      _atLeastDrawn(width, super.computeMinIntrinsicHeight(width));
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      math.max(super.computeMaxIntrinsicHeight(width), _drawn.height);
+      _atLeastDrawn(width, super.computeMaxIntrinsicHeight(width));
 
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      math.max(super.computeMinIntrinsicWidth(height), _drawn.width);
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      math.max(super.computeMaxIntrinsicWidth(height), _drawn.width);
+  // Height only; widths stay Flutter's. The drawn height counts while
+  // animating, and at the same width as the last layout, which covers the
+  // frame a change starts on (asked before that layout starts the
+  // animation). A new width (rotation, resize) gets Flutter's answer, so a
+  // stale height never sticks. Growing: the child's height is the larger
+  // one anyway. Each tick lays out again, clearing the cached intrinsics.
+  double _atLeastDrawn(double width, double height) =>
+      isAnimating || width == _layoutWidth
+          ? math.max(height, _drawnHeight)
+          : height;
 }
