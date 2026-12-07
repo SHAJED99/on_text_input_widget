@@ -1,3 +1,10 @@
+## 0.2.3
+
+- Fixed: a `Column` overflowed for a moment while an error line shrank
+  away, when an `IntrinsicHeight` sat above the field (for example a
+  full-height page that pushes its button down with a `Spacer`). The
+  animated error area now reports the height it still draws.
+
 ## 0.2.2
 
 - Fixed: tapping outside a focused field needed two taps to unfocus when
