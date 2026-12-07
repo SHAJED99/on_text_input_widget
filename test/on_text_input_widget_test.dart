@@ -252,6 +252,59 @@ void main() {
       );
     });
 
+    testWidgets('hiding the error does not overflow an IntrinsicHeight', (
+      WidgetTester tester,
+    ) async {
+      //* A page that fills the screen and pushes a button down with a
+      //* Spacer needs IntrinsicHeight. While the error line shrinks away,
+      //* the field must still report the height it draws.
+      final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      final TextEditingController controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            //* Taller than the screen, so the page's height is exactly the
+            //* content's intrinsic height (no spare room to hide an overflow).
+            body: SingleChildScrollView(
+              child: IntrinsicHeight(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    children: <Widget>[
+                      OnTextInputWidget(
+                        controller: controller,
+                        showDetailError: true,
+                        validator: (String? value) =>
+                            (value?.isEmpty ?? true) ? 'Required' : null,
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: 40, child: Text('Button')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      formKey.currentState!.validate();
+      await tester.pumpAndSettle();
+      expect(find.text('Required'), findsWidgets);
+
+      controller.text = 'filled';
+      formKey.currentState!.validate();
+      await tester.pump();
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 30));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('disabled field is not editable', (
       WidgetTester tester,
     ) async {
